@@ -1,0 +1,19 @@
+{
+  "rasa_port": 1237,
+  "action_port": 2347,
+  "status": -1,
+  "direct": 1,
+  "emoji": "🟪",
+  "boost": -1,
+  "gpu": 1,
+  "mts_data_dir": "mts/db/",
+  "mts_database_path": "mts/db/APIdatabase/mydbfinal.db",
+  "mts_database_file": "mts/db/database.csv",
+  "mts_database_pkl": "mts/db/database.pkl",
+  "moses_api_token_live": "replace_in_config_local",
+  "moses_api_token_demo": "replace_in_config_local",
+  "moses_api_root_live": "https://moseskonto.tu-berlin.de/moses/api/v1/",
+  "moses_api_root_demo": "https://moseskonto.tu-berlin.de/moses/api/v1/"
+
+}
+

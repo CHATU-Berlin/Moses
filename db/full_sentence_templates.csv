@@ -1,0 +1,147 @@
+full,language,intent,phrase
+1,english,inform,Is {module_title} an {study_program_module_group_combined} module for {study_program_name} {study_program_degree_type}?
+1,english,inform+request,How much [CP](module_ects_credit_point_itype) does {module_title} have?
+1,english,inform+request,Search [Module](module_title_itype) {module_title}.
+1,english,inform+request,How many [LPs](module_ects_credit_point_itype) does {module_title} have?
+1,english,inform+request,How many [modules](module_title_itype) does {module_contact_person} have in {event_semester}?
+1,english,inform+request,Which [modules](module_title_itype) does {module_contact_person} have in {event_semester}?
+1,english,inform+request,Which [modules](module_title_itype) does {module_contact_person} have in {event_semester}?
+1,english,inform+request,[Where](event_room_location_itype) is the module {module_title} held?
+1,english,inform+request,In which [room](event_room_location_itype) is the module {module_title} held?
+1,english,inform+request,what is the [room number](event_room_location_itype) where the module {module_title} hold?
+1,english,inform+request,what is the [email address](module_contact_email_itype) of the [person](module_contact_person_itype) who is responsible for {module_title}?
+1,english,inform,pls give some information about {module_title}
+1,english,inform,Current {study_program_module_group_combined} modules in {study_program_name} {event_semester}
+1,english,inform,Which {study_program_module_group_combined} modules are there in the {study_program_name} program {event_semester}?
+1,english,inform,List of {study_program_module_group_combined} modules in the {study_program_name} program {event_semester}?
+1,english,inform+request,List of [lectures](course_name_itype) in the {study_program_name} degree program with credit points {module_ects_credit_point}.
+1,english,inform+request,[Credit points](module_ects_credit_point_itype) for lectures in the {course_name} course
+1,english,inform+request,[LTS](module_title_itype) Lectures {course_name}
+1,english,inform+request,[LP](module_ects_credit_point_itype) lecture on {course_name}
+1,english,inform+request,What [modules](module_title_itype) are there in the {study_program_name} {study_program_degree_type} degree program?
+1,english,inform+request,Which [courses](course_name_itype) are currently running in the {study_program_name} {study_program_degree_type} degree program?
+1,english,inform+request,Current [courses](course_name_itype) {event_semester} in the {study_program_name} program
+1,english,inform+request,Which [modules](module_title_itype) does Tu offer for the {study_program_name} program?
+1,english,inform+request,[Module](module_title_itype) display for {study_program_name}
+1,english,inform+request,[Module](module_title_itype) overview for {study_program_name}
+1,english,inform+request,What subject [modules](module_title_itype) does the {study_program_name} degree program have in {event_semester}?
+1,english,inform+request,What different [modules](module_title_itype) does the Department of {study_program_name} have in {event_semester}
+1,english,inform+request,how many [modules](module_title_itype) does the university offer in total?
+1,english,inform+request,[Number of modules](module_title_itype) in {study_program_institute} total {event_semester}
+1,english,inform+request,[Credit points](module_ects_credit_point_itype) from the {course_name} course.
+1,english,inform+request,How many [credit points](module_ects_credit_point_itype) do I get for the {course_name} course?
+1,english,inform,Is the {course_name} course available?
+1,english,inform+request,[Where](event_room_location_itype) does the {course_name} course take place?
+1,english,inform+request,Which media design [applications](module_learning_outcome_itype) can I learn in my {study_program_name} studies?
+1,english,inform+request,Which media [applications](module_learning_outcome_itype) can be learned while studying {study_program_name}?
+1,english,inform+request,[When](event_booking_datetime_itype) do {course_name} courses take place?
+1,english,inform+request,[When](event_booking_datetime_itype) is there a {course_name} course?
+1,english,inform+request,what [time](event_booking_datetime_itype) does the {course_name} course take place?
+1,english,inform,What {module_title} modules are there?
+1,english,inform+request,Can you list all the {study_program_name} [modules](module_title_itype) for me?
+1,english,inform+request,Is there a {module_title} module for {study_program_name}?
+1,english,inform+request,[When](event_booking_datetime_itype) does the {module_title} lecture take place?
+1,english,inform,I need information about the {module_title} module.
+1,english,inform+request,What [modules](module_title_itype) are there in the {study_program_name} degree program?
+1,english,inform,How is the {study_program_degree_type} of {study_program_name} structured?
+1,english,inform+request,Which [modules](module_title_itype) should I choose for my degree program in {study_program_name} with a {study_program_module_group_combined}?
+1,english,inform+request,Which [modules](module_title_itype) are there in the {study_program_name} degree program with a {study_program_module_group_combined}?
+1,english,inform,Could you offer me more information about the {module_title} module?
+1,english,inform+request,In which [semester](event_semester_itype) does the {module_title} lecture take place?
+1,english,inform,Do you have more information about the {module_title} module?
+1,english,inform+request,The {module_title} module is taught by which [professor](module_contact_person_itype)?
+1,english,inform+request,Which [modules](module_title_itype) are {study_program_module_group_combined} in the {study_program_name} degree program?
+1,english,inform+request,How many [credit points](module_ects_credit_point_itype) from {study_program_module_group_combined} in {study_program_name}?
+1,english,inform+request,Which [modules](module_title_itype) have {module_ects_credit_point} LPs?
+1,english,inform+request,What [courses](course_name_itype) are there in {study_program_institute}?
+1,english,inform,I'm looking for the {module_title} module.
+1,english,inform,I'm looking for a {course_format} that deals with {course_name}.
+1,english,inform+request,How many [credit points](module_ects_credit_point_itype) does the module {module_title} bring?
+1,english,inform+request,How many [credit points](module_ects_credit_point_itype) does the module {module_title} have?
+1,english,inform+request,In which [semester](event_semester_itype) is the {course_name} lecture offered?
+1,english,inform,Is the {course_name} lecture offered in the {event_semester} or {event_semester} semester?
+1,english,inform+request,[Module](module_title_itype) list from lecturer {module_contact_person}.
+1,english,inform+request,In which [semester](event_semester_itype) does the module {module_title} take place?
+1,english,inform,What {study_program_module_group_combined} modules are there for {study_program_name}.
+1,english,inform+request,do {study_program_name} students have a {study_program_module_group_combined} of field? Which [modules](module_title_itype) are possible?
+1,english,inform+request,Are there [modules](module_title_itype) of {study_program_module_group_combined} in the {study_program_name} program?
+1,english,inform,"Course of study: {study_program_name}, module: {study_program_module_group_combined}, which options?"
+1,english,inform+request,which [modules](module_title_itype) in the {study_program_degree_type} of {study_program_name} are in {module_language}?
+1,english,inform,I would like to register for the {module_title} exam.
+1,english,inform,exam registration {module_title}.
+1,english,inform+request,show me the [module directory](module_title_itype) for the {course_name} course.
+1,english,inform,page of the {course_name} course.
+1,english,inform+request,[study program](study_program_name_itype) of the course {course_name}.
+1,english,inform,{course_name} course.
+1,english,inform+request,[course](course_name_itype) {study_program_institute}.
+1,english,inform+request,I'm looking for a [module](module_title_itype) with {module_ects_credit_point} LP.
+1,english,inform+request,I meant [modules](module_title_itype) with {module_ects_credit_point} credit points.
+1,english,inform+request,Are there [modules](module_title_itype) from {module_contact_person}?
+1,english,inform+request,[Modules](module_title_itype) from contact person = {module_contact_person}!
+1,english,inform+request,Are there [modules](module_title_itype) from {module_contact_person}?
+1,english,inform+request,I'm looking for a [module](module_title_itype) with {module_ects_credit_point} LP.
+1,english,inform+request,I'm looking for [modules](module_title_itype) that are offered by the {study_program_name} Department and have {module_ects_credit_point} credit points and are on {event_booking_datetime}.
+1,english,inform,is there the {course_name} course at the {study_program_institute}?
+1,english,inform+request,I want to find a [course](course_name_itype) in the topic of {course_name}.
+1,english,inform,I am interested in {study_program_name}.
+1,english,inform+request,I need a [module](module_title_itype) with {module_ects_credit_point} credit points.
+1,english,inform+request,[modules](module_title_itype) by {module_contact_person} with {module_ects_credit_point} ECTS.
+1,english,inform+request,I'm looking for [modules](module_title_itype) from {module_contact_person}.
+1,english,inform+request,I'm looking for a [module](module_title_itype) with {module_ects_credit_point} LP.
+1,english,inform+request,[contact person](module_contact_person_itype) for the {module_title} module.
+1,english,inform+request,When is the first [date](event_booking_datetime_itype) of the {module_title} module.
+1,english,inform+request,when are the [dates](event_booking_datetime_itype) for the {module_title} module?
+1,english,inform,List of {study_program_module_group_combined} modules with {module_ects_credit_point} CP in the {study_program_name} degree program.
+1,english,inform,List of {study_program_module_group_combined} modules with {module_ects_credit_point} CP in the {study_program_name} program.
+1,english,inform,Which [modules](module_title_itype) are taught by {module_contact_person}?
+1,english,inform,"Hi, I'm doing my {study_program_degree_type} in {study_program_name} and would like to take {module_ects_credit_point} ECTS {event_semester} semester, can you tell me the options I have for this?"
+1,english,inform,which {course_name} {course_format} can I take in my {study_program_degree_type} degree in {study_program_name}?
+1,english,inform,I'm looking for the {module_title} module.
+1,english,inform,Is the {module_title} module taking place {event_semester} semester?
+1,english,inform,Does the {module_title} module take place in the {event_semester} semester?
+1,english,inform,How can I register for the {module_title} module?
+1,english,inform,How can I register for the {module_title} exam?
+1,english,inform,Which {study_program_module_group_combined} modules in {study_program_degree_type} are offered in the {event_semester} semester?
+1,english,inform,"{study_program_module_group_combined} modules, {event_semester} semester, {study_program_name}."
+1,english,inform+request,Which {study_program_module_group_combined} modules are offered in the {event_semester} semester in {study_program_name}?
+1,english,inform+request,please give me a list of the current [modules](module_title_itype) from the {study_program_name} degree program.
+1,english,inform+request,A [module](module_title_itype) list from the “{study_program_name}” degree program.
+1,english,inform+request,which [modules](module_title_itype) can I take if I study {study_program_name}.
+1,english,inform+request,in which [room](event_room_location_itype) does the {course_name} {course_format} take place?
+1,english,inform+request,What is the name of the [professor](module_contact_person_itype) who teaches {module_title}?
+1,english,inform+request,Give me the name of the [professor](module_contact_person_itype) who gives the {module_title} lecture.
+1,english,inform+request,How many [credit points](module_ects_credit_point_itype) do I get for {module_title}.
+1,english,inform+request,how many [credit points](module_ects_credit_point_itype) does the module “{module_title}” bring?
+1,english,inform+request,how many [ects](module_ects_credit_point_itype) do I get for the module “{module_title}”.
+1,english,inform,I would like to take a {course_format} that earns at least {module_ects_credit_point} credit points. please give me suggestions.
+1,english,inform,I would like to take a {course_format} that earns at least {module_ects_credit_point} credit points. please make me a list of suggestions.
+1,english,inform+request,which [modules](module_title_itype) are {study_program_module_group_combined} in the {study_program_name} degree program?
+1,english,inform+request,which [modules](module_title_itype) are {study_program_module_group_combined} in the {study_program_name} program.
+1,english,inform+request,what [courses](course_name_itype) are available at the university?
+1,english,inform+request,[when](event_start_hour_itype) and [where](event_room_location_itype) are the [lectures](course_name_itype) of {module_title} taking place?
+1,english,inform+request,[time](event_start_hour_itype) and [location](event_room_location_itype) of {course_name}.
+1,english,inform+request,when are the [lectures](course_name_itype) of module: {module_title} taking place.
+1,english,inform+request,[Location](event_room_location_itype) of module {module_title}.
+1,english,inform,Information about module {module_title}.
+1,english,inform+request,[Contact person](module_contact_person_itype) for Module {module_title}.
+1,english,inform,professor {module_title}.
+1,english,inform+request,[Content](module_teaching_contents_itype) from the {module_title} module.
+1,english,inform+request,{study_program_module_group_combined} [modules](module_title_itype) from the {study_program_name} program.
+1,english,inform+request,[study examination regulations](study_program_exam_regulation_itype): a list of all courses to be taken for study program {study_program_name}.
+1,english,inform+request,hey can you provide me a list of the {study_program_module_group_combined} [Modules](module_title_itype) for {study_program_name} {study_program_degree_type}?
+1,english,inform+request,give me a list of [courses](course_name_itype) with only {module_ects_credit_point} ECTS.
+1,english,inform+request,which programs have [lectures/modules](module_title_itype) on {module_title}.
+1,english,inform+request,which tu [programs](study_program_name_itype) have {module_title} in their content.
+1,english,inform,module {module_title}.
+1,english,inform,{course_name} course.
+1,english,inform,Module: {module_title}
+1,english,inform+request,all [modules](module_title_itype) by {module_contact_person}
+1,english,inform,{study_program_module_group_combined} module {study_program_name} program.
+1,english,inform+request,What [exam format](module_exam_type_itype) does the {module_title} module have?
+1,english,inform+request,What [exams](module_exam_type_itype) are there in the {module_title} module?
+1,english,inform+request,Does the {module_title} module have an [exam](module_exam_type_itype)?
+1,english,inform+request,How many [ECTS](module_ects_credit_point_itype) does the {module_title} module give?
+1,english,inform,Which {course_format} in the {study_program_degree_type} of {study_program_name} has {module_ects_credit_point} ETCS?
+1,english,inform+request,Please give me a [module overview](module_title_itype) for the {study_program_degree_type} {study_program_name} for the coming {event_semester} semester.
+1,english,inform+request,Are there specific [entry requirements](module_prerequisite_itype) for the {module_title} module?
+1,english,inform+request,[When](event_start_hour_itype) is the {module_title} module currently [taking place](event_room_location_itype)?

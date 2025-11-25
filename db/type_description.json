@@ -1,0 +1,155 @@
+{
+  "text": {
+      "description": "The values are text strings.",
+      "preprocess": false
+  },
+  "bracket": {
+    "description": "Values may contain brackets, and brackets may contain entities",
+    "preprocess": true,
+    "process_description": "         1. Add the value without the bracket by removing the bracket part. e.g. Arbeitslehre (Zweitfach) (Lehramt) to Arbeitslehre          2. Add value by adding the bracket part without the bracket. e.g. Arbeitslehre (Zweitfach) (Lehramt) to Arbeitslehre Zweitfach, Arbeitslehre Zweitfach Lehramt"
+  },
+  "slash": {
+    "description": "Values may contain slash.",
+    "preprocess": true,
+    "process_description": "         1. Add the value by removing the slash. e.g. Kultur und Technik / Bildungswissenschaft to Kultur und Technik Bildungswissenschaft         2. Add the individual parts of the slash. e.g. Kultur und Technik / Bildungswissenschaft to Kultur und Technik, Bildungswissenschaft.         3. Replace slash with and/or/with. e.g. Kultur und Technik / Bildungswissenschaft to e.g. Kultur und Technik and Bildungswissenschaft"
+  },
+  "dash_remove": {
+    "description": "Values may contain dash without pre and post spaces. e.g. Winter- und Sommersemester",
+    "preprocess": true,
+    "process_description": "         1. remove the dash. e.g. Winter- und Sommersemester to Winter und Sommersemester"
+  },
+  "dash": {
+    "description": "Values may contain dash with pre and post space.",
+    "preprocess": true,
+    "process_description": "         1. add the value removing the dash. e.g. Projektpraktikum - Biologische Chemie as Projektpraktikum Biologische Chemie.         2. Generate data using different parts of the dash. e.g. Projektpraktikum - Biologische Chemie as  Projektpraktikum, Biologische Chemie"
+  },
+  "remove_type": {
+    "description": "format types are often being added with the title. e.g. Fachdidaktische Unterrichtsforschung Seminar",
+    "preprocess": true,
+    "process_description": "         1. add data with or without the format. e.g. Fachdidaktische Unterrichtsforschung Seminar as Fachdidaktische Unterrichtsforschung"
+  },
+  "colon": {
+    "description": "Values may contain colon.",
+    "preprocess": true,
+    "process_description": "         1. add the value removing the colon. e.g. Projektpraktikum: Biologische Chemie as Projektpraktikum Biologische Chemie.         2. Generate data using different parts of the colon. e.g. Projektpraktikum: Biologische Chemie as  Projektpraktikum, Biologische Chemie"
+  },
+  "romans": {
+    "description": "Values may contain roman numbers.",
+    "preprocess": true,
+    "process_description": "         1. Replace roman numbers with indo-arabic alphanumeric system. e.g. Architecture Theory II to Architecture Theory 2"
+    
+  },
+  "comma": {
+    "description": "Values may contain comma.",
+    "preprocess": true,
+    "process_description": "         1. Split values with comma and create training data for each. e.g. Volkswirtschaftlehre, insbesondere Makroökonomie to Volkswirtschaftlehre and insbesondere Makroökonomie"
+  },
+  "mixed_language": {
+    "description": "Values can be in english or german.",
+    "preprocess": "False"
+  },
+
+  "language_specific": {
+    "description": "Has separate column in DB for english and german",
+    "preprocess": "False"
+  },
+  "time_text": {
+    "description": "Alphaneumaric time value, e.g. ca. 40-50 Seiten, 60 min etc.",
+    "preprocess": "False"
+  },
+  "hour_text": {
+    "description": "Neumaric value 10:00 like",
+    "preprocess": "True"
+  },
+  "few_values": {
+    "description": "Has less than 20+- unique values",
+    "preprocess": "False"
+  },
+  "id": {
+    "description": "ID type",
+    "preprocess": "False"
+  },
+  "paraphrase": {
+    "description": "Users often use paraphrase",
+    "preprocess": true,
+    "process_description": "         1. Add the paraphrased form. e.g. SoSe 2023 to summer 2023.        2.  1. Add the short form, comma separated. e.g. Bachelor of Science, Bsc, B.Sc., bachelor     3. Generate training data with both original and paraphrased form."
+  },
+  "person_name": {
+    "description": "Person name.",
+    "preprocess": true,
+    "process_description": "         1. Names are comma separated lastname,firstname. Create concatenated firstname lastname. For example, Lauenburger, Adina to Adina Lauenburger"
+  },
+  "lowercase": {
+    "description": "Lowercase is being used by students",
+    "preprocess": true,
+    "process_description": "         1. Lowercase the value."
+  },
+  "partial_match": {
+    "description": "Often students use partial string, partial match needed.",
+    "preprocess": "False"
+  },
+  "hierarchical": {
+    "description": "values have parent and child in other columns. Its a bit tricky to",
+    "preprocess": true,
+    "process_description": "         1. The parent column value can be concatenated with the child column value with a comma. e.g. Pflichtbereich Architektur [parent] Hochbauprojekt [child].         2. Training data can be generated using both parent, child, and parent+child strings."
+  },
+  "categorize": {
+    "description": "Values can potentially be categorized as often the students use category.",
+    "preprocess": true,
+    "process_description": "         1. Add the category with a comma and generate training data for both. e.g. Wahlpflichtbereich im Themenfeld 1 - Arbeit und Beruf can be categorized as Wahlpflichtbereich.         2. Training data can be generated using both full and categorized strings."
+  },
+  "translation_needed": {
+    "description": "need to translate the values",
+    "preprocess": true,
+    "process_description": "         1. Add both the original and translated values to generate data. e.g. Vorlesung as lecture"
+  },
+  "url": {
+    "description": "value is a url",
+    "preprocess": "False"
+  },
+  "number": {
+    "description": "pure number",
+    "preprocess": "False"
+  },
+  "boolean": {
+    "description": "true false value",
+    "preprocess": true,
+    "process_description": "         1. Have to rephrase the data as a yes/no question e.g. True as Is there..."
+  },
+  "datetime": {
+    "description": "requires preprocessing to appropriate format",
+    "preprocess": true,
+    "process_description": "1. Create new columns with parsed string. e,g, datetime to day, start time, end time"
+  },
+
+  "keywords": {
+    "description": "need to generate keywords.",
+    "preprocess": true,
+    "process_description": "         1. Add the generated keywords with the text. e.g. I go to school everyday as  I go to school everyday [keywords: school, everyday]"
+  },
+
+  "remove_number":  {
+    "description": "need to remove number from entity, often ID type numbers.",
+    "preprocess": true,
+    "process_description": "         1. Replace institute id. e.g. 36365901 FG Stadtentwicklung und urbane Mobilität to FG Stadtentwicklung und urbane Mobilität      2. Remove the preceding numeric indexing. e.g. 01.3.2 Lehrforschungsprojekt to Lehrforschungsprojekt"
+  },
+
+  "remove_prefix": {
+    "description": "need to remove prefix from entity",
+    "preprocess": true,
+    "process_description": "         1. Replace institute id. e.g. FG Stadtentwicklung und urbane Mobilität to Stadtentwicklung und urbane Mobilität "
+  },
+
+  "language_short": {
+    "description": "need to add synonyms with full language name",
+    "preprocess": true,
+    "process_description": "         1. Add Duetsch/German full word for de and English/Englisch for en."
+  },
+
+  "credits":{
+    "description": "Credit points need to be added like bot 6 CP and 6CP",
+    "preprocess": true,
+    "process description":  "Credit points need to be added like bot 6 CP and 6CP"
+  }
+
+}

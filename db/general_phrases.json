@@ -1,0 +1,362 @@
+{
+  "intent_joins": {
+    "english": [
+      ", ",
+      " when ",
+      " for ",
+      ": ",
+      " in ",
+      " and ",
+      ", so "
+    ],
+    "deutsch": [
+      ", ",
+      " mit ",
+      " für ",
+      ": ",
+      " im ",
+      " in ",
+      " und ",
+      ", also "
+    ]
+  },
+  "entity_joins": {
+    "english": [
+      ", ",
+      " and ",
+      " or ",
+      " or even ",
+      " + ",
+      " is a ",
+      " is an ",
+      " are a ",
+      " are an "
+    ],
+    "deutsch": [
+      ", ",
+      " und ",
+      " oder ",
+      " oder sogar ",
+      " + ",
+      " ist ein ",
+      " ist ein ",
+      " sind ein ",
+      " sind ein "
+    ]
+  },
+  "entity_phrases": {
+    "english": [
+      "{{e}}",
+      "{e}: {{e}}",
+      "{d}: {{e}}",
+      "{d} {{e}}",
+      "{{e}} {d}",
+      "{e} = {{e}}",
+      "{d} = {{e}}",
+      " {d} should be a {{e}}",
+      " {d} should be {{e}}",
+      " {d} called {{e}}",
+      "{d} named {{e}}",
+      "{{e}} in {d}"
+    ],
+    "deutsch": [
+      "{{e}}",
+      "{e}: {{e}}",
+      "{d}: {{e}}",
+      "{d} {{e}}",
+      "{{e}} {d}",
+      "{e} = {{e}}",
+      "{d} = {{e}}",
+      " {d} soll eine {{e}} sein",
+      " {d} soll ein {{e}} sein",
+      " {d} soll {{e}} sein"
+    ]
+  },
+  "intent_phrases": {
+    "request": {
+      "static": false,
+      "languages": {
+        "english": [
+          "{e}",
+          "{d}",
+          "Do you know a {d}",
+          "Do you know {d}",
+          "Give me all {d}",
+          "What is the {d}",
+          "What are the {d}",
+          "I'm looking for {d}",
+          "Can you provide me a list of {d}",
+          "list the {d}",
+          "Give the {d}",
+          "Is there a {d}",
+          "Which {d}",
+          "What {d}",
+          "is the {d}",
+          "are the {d}",
+          "{d} that are",
+          "list of {d} which",
+          "all the {d} where",
+          "get the {d}",
+          "Show me all {d}",
+          "Show me {d}",
+          "Select all {d} from"
+        ],
+        "deutsch": [
+          "{e}",
+          "{d}",
+          "Kennst du einen {d}?",
+          "Kennst du {d}?",
+          "Gib mir alle {d}?",
+          "Was ist der {d}?",
+          "Was sind die {d}?",
+          "Ich suche nach {d}?",
+          "Kannst du mir eine Liste von {d} geben?",
+          "Liste die {d} auf?",
+          "Gib die {d} an?",
+          "Gib es einen {d}?",
+          "Welcher {d}?",
+          "Was {d}?",
+          "Ist der {d}?",
+          "Sind die {d}?",
+          "{d}, die es gibt?",
+          "Liste der {d}, die es gibt?",
+          "Alle {d}, wo?",
+          "Besorg dir den {d}?",
+          "Zeig mir alle {d}!",
+          "Zeig mir {d}",
+          "Wähle alle {d} aus"
+        ]
+      }
+    },
+    "reset": {
+      "static": false,
+      "languages": {
+        "english": [
+          "Reset {e}from {d}",
+          "Reset {d}",
+          "Clear {d}",
+          "Clear {e} from {d}",
+          "Start over with {d}",
+          "Undo {d}",
+          "Remove {d}",
+          "Remove {e}from {d}",
+          "Let's reset {d}",
+          "I want to reset {d}",
+          "Can you reset {d}?",
+          "I need to clear {d}",
+          "Please undo {d}",
+          "Remove {d}, please",
+          "Reset everything related to {d}",
+          "Clear all {d} information",
+          "Start from scratch with {d}",
+          "Undo changes for {d}",
+          "Wipe out {d}",
+          "Eliminate {d}",
+          "Restart {d}",
+          "Nullify {d}",
+          "Revert {d}",
+          "Not {d}",
+          "Not {e}",
+          "Without {d}"
+        ],
+        "deutsch": [
+          "{d} zurücksetzen",
+          "{d} löschen",
+          "{d} löschen!",
+          "{d} neu starten",
+          "{d} rückgängig machen",
+          "{d} entfernen",
+          "Lass uns {d} zurücksetzen",
+          "Ich möchte {d} zurücksetzen",
+          "Kannst du {d} zurücksetzen?",
+          "Ich muss {d} löschen",
+          "Bitte mache {d} rückgängig",
+          "{d} entfernen, bitte",
+          "{d} und alle zugehörigen Informationen zurücksetzen",
+          "Alle {d}-Informationen löschen",
+          "{d} komplett neu beginnen",
+          "Änderungen an {d} rückgängig machen",
+          "{d} löschen und von vorne beginnen",
+          "Alles in Bezug auf {d} zurücksetzen",
+          "Alles zu {d} löschen",
+          "{d} auf Anfang setzen",
+          "{d} neutralisieren",
+          "{d} zurücksetzen",
+          "Doch nicht {d}",
+          "Doch nicht {e}",
+          "Lösche {d}",
+          "lösche {d}",
+          "Nicht {d}",
+          "Ohne {d}"
+        ]
+      }
+    },
+    "add": {
+      "static": false,
+      "languages": {
+        "english": [
+          "Add {e} as {d}",
+          "Also {e} in {d}",
+          "Additionally {e}",
+          "In adition with {e}",
+          "Please add {e} with {d}",
+          "Add also {e}",
+          "Can you add {e} in {d}",
+          "I need to add {e}",
+          "Please add {e}",
+          "Add {e}in {d} please",
+          "Add everything related to {e}",
+          "Add all information about {e}",
+          "Add with {e}",
+          "Please also add {e}",
+          "I also want {e}",
+          "Togather with {e}",
+          "Both {e} and"
+        ],
+        "deutsch": [
+          "{e} hinzufügen",
+          "Auch {e}",
+          "Zusätzlich {e}",
+          "Zusätzlich zu {e}",
+          "Bitte {e} hinzufügen",
+          "Auch {e} hinzufügen",
+          "Beide {e} hinzufügen",
+          "Können Sie {e} hinzufügen",
+          "Ich muss {e} hinzufügen",
+          "Bitte {e} hinzufügen",
+          "Bitte {e} hinzufügen",
+          "Alles hinzufügen, was mit {e} zusammenhängt",
+          "Alle Informationen hinzufügen {e}",
+          "Mit {e} hinzufügen",
+          "Bitte auch {e} hinzufügen",
+          "Ich möchte auch {e}",
+          "Zusammen mit {e}",
+          "Beide {e}"
+        ]
+      }
+    },
+    "replace": {
+      "static": false,
+      "languages": {
+        "english": [
+          "Only {e}",
+          "Just {e}",
+          "Only keep {e}",
+          "Just show {e}",
+          "Please only {e}",
+          "Please just {e}",
+          "Nothing but {e}",
+          "Only with {e}",
+          "Just with {e}",
+          "Replace with {e}",
+          "Replace {e}",
+          "Just replace {e}",
+          "Please also replace {e} with",
+          "I just want {e}",
+          "I only want {e}",
+          "Only show me {e}",
+          "Can you replace {e}"
+        ],
+        "deutsch": [
+          "Nur {e} behalten",
+          "Nur {e} zeigen",
+          "Bitte nur {e}",
+          "Nur {e}",
+          "Ersetzen durch {e}",
+          "Ersetzen Sie {e}",
+          "Bitte ersetzen Sie {e} auch durch",
+          "Ich möchte nur {e}",
+          "Zeigen Sie mir nur {e}",
+          "Können Sie {e} ersetzen?"
+        ]
+      }
+    },
+    "confirm": {
+      "static": true,
+      "languages": {
+        "english": [
+          "Yes",
+          "Yeah",
+          "Exactly"
+        ],
+        "deutsch": [
+          "Ja",
+          "Jaaa",
+          "Genau"
+        ]
+      }
+    },
+    "confirm_follow_up": {
+      "static": true,
+      "languages": {
+        "english": [
+          "follow up question"
+        ],
+        "deutsch": [
+          "Folgefrage"
+        ]
+      }
+    },
+    "resetall": {
+      "static": true,
+      "languages": {
+        "english": [
+          "Remove everything",
+          "Reset everything",
+          "Forget everything",
+          "Remove all",
+          "Reset all",
+          "Forget all",
+          "remove all the criteria",
+          "reset all the filters",
+          "forget all the filters",
+          "remove all selected filters",
+          "reset all values",
+          "clear everything",
+          "clear all filters",
+          "clear all selections",
+          "start over",
+          "start again from scratch",
+          "wipe all selections",
+          "erase all inputs",
+          "reset all search options",
+          "remove all applied filters",
+          "discard all criteria",
+          "undo all filters",
+          "clean the slate",
+          "clear previous choices",
+          "reset my selection",
+          "forget previous choices"
+        ],
+        "deutsch": [
+          "Alles entfernen",
+          "Alles zurücksetzen",
+          "Alles vergessen",
+          "Alle entfernen",
+          "Alle zurücksetzen",
+          "Alle vergessen",
+          "alle Kriterien entfernen",
+          "alle Filter zurücksetzen",
+          "alle Filter vergessen",
+          "alle ausgewählten Filter entfernen",
+          "alle Werte zurücksetzen",
+          "alles löschen",
+          "alle Filter löschen",
+          "alle Auswahlen löschen",
+          "neu anfangen",
+          "von vorne beginnen",
+          "alle Auswahlen verwerfen",
+          "alle Eingaben löschen",
+          "alle Suchoptionen zurücksetzen",
+          "alle angewendeten Filter entfernen",
+          "alle Kriterien verwerfen",
+          "alle Filter rückgängig machen",
+          "Tabula rasa machen",
+          "bisherige Auswahl löschen",
+          "meine Auswahl zurücksetzen",
+          "bisherige Auswahl vergessen"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "rules": [
+        {
+            "rule": "More",
+            "steps": [
+                {"intent": "more"},
+                {"action": "action_more"}
+            ]
+        }
+    ]
+}

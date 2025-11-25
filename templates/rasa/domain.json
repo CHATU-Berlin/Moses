@@ -1,0 +1,21 @@
+{
+    "intents": ["change", "more"],
+    "responses": {
+        "utter_mts": [
+            {
+                "condition": [
+                        {
+                        "type": "slot",
+                        "name": "language",
+                        "value": "english"
+                    }
+                ],
+                "text": "I'm the MTS! Here is what I understood from your message. When the information is wrong or not complete, please try rephrasing or correcting it."
+            },
+            {
+                "text": "Hier ist das MTS! Hier ist eine Übersicht von dem was ich verstanden habe. Wenn die Informationen falsch oder unvollständig sind, versuche sie zu korrigieren oder deine Nachricht umzuformulieren."
+            }
+        ]
+    },
+    "actions": ["action_mts", "action_more"]
+}
