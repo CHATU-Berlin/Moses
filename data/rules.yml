@@ -1,0 +1,61 @@
+rules:
+- rule: More
+  steps:
+  - intent: more
+  - action: action_more
+- rule: Inform
+  steps:
+  - intent: inform
+  - action: action_mts
+- rule: Add
+  steps:
+  - intent: add
+  - action: action_mts
+- rule: Inform+Add
+  steps:
+  - intent: inform+add
+  - action: action_mts
+- rule: Request
+  steps:
+  - intent: request
+  - action: action_mts
+- rule: Reset
+  steps:
+  - intent: reset
+  - action: action_mts
+- rule: Replace
+  steps:
+  - intent: replace
+  - action: action_mts
+- rule: Inform+Reset
+  steps:
+  - intent: inform+reset
+  - action: action_mts
+- rule: Inform+Replace
+  steps:
+  - intent: inform+replace
+  - action: action_mts
+- rule: Inform+Request
+  steps:
+  - intent: inform+request
+  - action: action_mts
+- rule: Confirm
+  steps:
+  - intent: confirm
+  - action: action_mts
+- rule: Inform+Confirm
+  steps:
+  - intent: inform+confirm
+  - action: action_mts
+- rule: Confirm Follow Up
+  steps:
+  - intent: confirm_follow_up
+  - action: action_mts
+- rule: Resetall
+  steps:
+  - intent: resetall
+  - action: action_mts
+- rule: Confirm+Resetall
+  steps:
+  - intent: confirm+resetall
+  - action: action_mts

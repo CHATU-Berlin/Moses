@@ -1,4 +1,5 @@
 import sqlite3
+from pathlib import Path
 import pandas as pd
 
 class DatabaseExecutor:
@@ -6,8 +7,9 @@ class DatabaseExecutor:
     Class for executing SQL queries and returning results.
     """
 
-    def __init__(self, db_path):
+    def __init__(self, db_path, read_only=False):
         self.db_path = db_path
+        self.read_only = read_only
 
     def execute_query(self, sql_query: str) -> dict:
         """
@@ -22,7 +24,8 @@ class DatabaseExecutor:
         # Initialize the list to hold the results
         result = []
         # Connect to the SQLite database
-        conn = sqlite3.connect(self.db_path)
+        path = Path(self.db_path).resolve().as_uri() + "?mode=ro" if self.read_only else self.db_path
+        conn = sqlite3.connect(path, uri=self.read_only)
         # Create a cursor object to execute SQL queries
         cursor = conn.cursor()
 

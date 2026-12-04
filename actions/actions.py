@@ -1,3 +1,5 @@
+"""Rasa actions owned by Moses."""
+
 from typing import Any, Text, Dict, List
 from rasa_sdk import Action, Tracker
 from rasa_sdk.executor import CollectingDispatcher
@@ -6,7 +8,7 @@ from rasa_sdk.events import SlotSet
 import logging
 logging.basicConfig(format='%(asctime)s;%(levelname)s - %(message)s', level=logging.INFO, datefmt='%Y-%m-%d %H:%M:%S')
 
-from modules.mts import Arguments
+from ..action_logic import Arguments
 
 
 class ActionMTS(Action):
@@ -60,3 +62,6 @@ class ActionMore(Action):
 
         args.utter_more()
         return args.end()
+
+
+__all__ = ('ActionMTS', 'ActionMore')

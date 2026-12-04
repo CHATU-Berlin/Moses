@@ -1,120 +1,57 @@
+"""Current conversation logic for Moses."""
+
 from rasa_sdk.events import SlotSet
+import pandas as pd
 import json
 import markdown
 import difflib
-from .database_moses import DatabaseExecutor
-from chatu.chatu_lib.config import Config
-from chatu.chatu_lib.action_logic_base import ActionLogicBase
+from datetime import datetime
+from pathlib import Path
+import yaml
+import random
+import numpy as np
+import datetime
+import logging
+from prompts.mts import (
+    ENTITY_RANGE,
+    entity_range_query,
+    FOLLOW_UP,
+    follow_up_query,
+    ENTITY_RANKING,
+    entity_ranking_query,
+    ENTITY_SELECTION,
+    entity_selection_query,
+    RESULT_SUMMARY,
+    result_summary_query,
+)
+
+from modules.database_moses import DatabaseExecutor
+from modules.config import Config
+from modules.logging import Logger
+from modules.llm_client import complete, prompt_messages
 from sentence_transformers import SentenceTransformer
 import torch
+from sklearn.metrics.pairwise import cosine_similarity
 import re
 from collections import defaultdict
 from itertools import combinations
 
-# transformer Version: 4.43.2
-
-# lsof -i :2347
-
-from dotenv import load_dotenv
-#from openai import AsyncOpenAI, APIError, RateLimitError, AuthenticationError
-# Load environment variables from a .env file
-load_dotenv()
-
-# Set the base URL for the OpenAI-compatible API
-base_url = "https://chat-ai.academiccloud.de/v1"
-
-
-# Specify the model name to use
-chat_model_meta = "meta-llama-3.1-8b-instruct" 
-#chat_model_meta = "gemma-3-27b-it"  
-#chat_model_qwen = "qwen3-32b"
-
-default_chat_model = chat_model_meta
-chat_model_is_cont = "gemma-3-27b-it"
-chat_model_correct_entity_type = "gemma-3-27b-it"
+def call_openai(system_prompt, user_prompt, max_length=2024, endpoint=None) -> str:
+    config = Config()
+    return complete(
+        prompt_messages(system_prompt, user_prompt),
+        config=config,
+        endpoint=endpoint or config.get("mts_llm_url"),
+        max_tokens=max_length,
+        temperature=None,
+        attempts=3,
+    )
 
 
-
-import time
-
-'''
-# Initialize the OpenAI client with API key and custom base URL
-client = OpenAI(
-    api_key=os.environ.get("CHATAI_API_KEY"),
-    base_url=base_url,
-    timeout=600
-)
-def call_openai(system_prompt, user_prompt, model = default_chat_model) -> str:
-    """
-    Async wrapper around `client.chat.completions.create`.
-    """
-    try:
-        
-        resp = client.chat.completions.create(
-            model       = model,
-            temperature = 0,
-            messages    = [
-                {"role": "system", "content": str(system_prompt)},
-                {"role": "user",   "content": str(user_prompt)},
-            ],
-        )
-
-        print("got response")
-        time.sleep(.25)
-
-
-        return resp.choices[0].message.content
-    except (APIError, RateLimitError, AuthenticationError) as exc:
-        # Re-raise so the caller sees the _actual_ failure reason.
-        print(exc)
-        #raise exc
-'''
-import requests
-import time
-
-def call_openai(system_prompt, user_prompt, max_length=2024, endpoint="http://0.0.0.0:5001/generate") -> str:
-    """
-    Synchronous wrapper around a local OpenAI-compatible HTTP API with retry logic.
-    Sends a system and user prompt to the specified endpoint and returns the assistant's reply.
-    Retries up to 3 times on failure.
-    """
-    payload = {
-        "max_length": max_length,
-        "messages": [
-            {"role": "system", "content": str(system_prompt)},
-            {"role": "user",   "content": str(user_prompt)},
-        ]
-    }
-
-    max_retries = 3
-    delay = 1  # seconds
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            response = requests.post(endpoint, json=payload)
-            response.raise_for_status()
-            result = response.json()
-            print("got response")
-            return result["generate"]
-        except requests.exceptions.RequestException as exc:
-            print(f"Request failed (attempt {attempt}/{max_retries}): {exc}")
-            if attempt == max_retries:
-                raise
-            time.sleep(delay)
-
-
-
-
-# make pandas pickle (done)
-# use semantic search
-# exclude zero resutl filters
-
-
-
-config = Config(bot_name="mts")
+config = Config()
 # sqlite database path
 db_path = config.get("mts_database_path")#"/home/adnan/workstation/shared/mydbfinal.db"
-database_executor = DatabaseExecutor(db_path)
+database_executor = DatabaseExecutor(db_path, read_only=config.get("mts_read_only_database") is True)
 
 
 #model_name = 'paraphrase-multilingual-MiniLM-L12-v2'
@@ -335,34 +272,33 @@ def create_similarity_dataframe(values, entity, similarities, input_value, input
     return df
 
 
-class Arguments(ActionLogicBase):
+class Arguments:
 
     returns = []
 
     def __init__(self, tracker, dispatcher, domain, intent=None, entities=None, slot_prefix="", payload_transformer=None):
-        # Initialize common attributes
-        self._init_common(tracker, dispatcher, domain, "mts")
-        
-        # Bot-specific parameters
+
+        self.tracker = tracker
+        self.dispatcher = dispatcher
+        self.domain = domain
         self.payload_transformer = payload_transformer
         self.slot_prefix = slot_prefix
+
+        self.logging = Logger(self, "moses")
+
+        self.responses = pd.read_csv(config.get("responses_dir")+"moses.csv", index_col="name").to_dict('index')
+
+        self.intent = intent["name"] if intent is not None else self.tracker.latest_message["intent"]["name"]
+        self.message = self.tracker.latest_message["text"]
+        self.confidence = intent["confidence"] if intent is not None else self.tracker.latest_message["intent"]["confidence"]
+        self.sender_id = self.tracker.sender_id
+        self.ranking = pd.DataFrame(tracker.latest_message["intent_ranking"]).set_index('name')#.to_dict("index")
+        self.entities = pd.DataFrame(entities if entities is not None else self.tracker.latest_message["entities"])
+        self.entities = self.sort_entity_dataframe(self.entities)
         
-        # Override intent/entities if provided
-        if intent is not None:
-            self.intent = intent["name"]
-            self.confidence = intent["confidence"]
-        if entities is not None:
-            self.entities = pd.DataFrame(entities)
-            self.entities = self.sort_entity_dataframe(self.entities)
-        
+        self.language = "deutsch" if self.tracker.get_slot('language') != "english" else "english"
         self.debug = tracker.get_slot('debug')
-        
-        # Override data slot handling for mts-specific prefix
-        data_slot = self.tracker.get_slot(self.slot_prefix+'data')
-        if data_slot is None or data_slot == "null":
-            self.data = {}
-        else:
-            self.data = data_slot
+        self.data = self.tracker.get_slot(self.slot_prefix+'data') if self.tracker.get_slot(self.slot_prefix+'data') is not None else {}
 
 
         self.database = database_en if self.language == 'english' else database_de
@@ -375,9 +311,11 @@ class Arguments(ActionLogicBase):
         self.entity_matches = []
 
         self.logging.info(f"{self.debug}, {self.tracker.latest_message['text']}")
+
+        self.returns = []
         self.answers = []
         self.buttons = []
-        self.results_table, self.dialog_state = None, None
+        self.results_table, self.dialog_state, self.column_order = None, None, None
 
         # if the last input changed something (wasn't an answer to a previous queue question) the queue might need to be disregarded
 
@@ -482,6 +420,7 @@ class Arguments(ActionLogicBase):
 
             default_columns = ["module_number", "module_title", "module_ects_credit_point", "event_semester"]
             columns = self.data['columns'] + list(self.data['slots'].keys()) + default_columns
+            # TODO: set self.column_order here
             results = results[columns].drop_duplicates(keep="first")
             results["module_link"] = ""
             results.loc[~results["module_number"].isna(), 'module_link'] = (
@@ -490,6 +429,27 @@ class Arguments(ActionLogicBase):
                     axis=1
                 )
             )
+
+            # added by adnan
+            priority_order_for_result_table = ['event_days',  'event_start_hour', 'event_time_description', 'event_room_location', 'event_booking_datetime', 'course_number', 'course_name', 'course_format', 'course_effort_type', 'course_hours_per_week',
+                                        'module_number', 'module_title','module_ects_credit_point', 'module_title_language',  'module_contact_person', 'module_contact_email', 'module_language', 'module_exam_language', 
+                                        'module_learning_outcome', 'module_teaching_contents', 'module_prerequisite', 'module_exam_type', 'module_exam_duration', 'module_exam_description', 'module_registration_formalities', 'module_recommended_literature', 
+                                        'module_lecture_script_electronic_form', 'study_program_module_group_combined', 'study_program_module_group', 'event_semester', 'study_program_exam_regulation','study_program_id', 'study_program_name', 'study_program_description', 'study_program_degree_type','study_program_institute']
+
+            # Ensure priority_order only includes columns that exist in results
+            column_order = [col for col in priority_order_for_result_table if col in results.columns]
+            remaining_cols = [col for col in results.columns if col not in column_order]
+
+            # Remove duplicate columns by name
+            results = results.loc[:, ~results.columns.duplicated()].copy()
+            self.column_order = column_order+remaining_cols
+            # Reorder columns
+            results = results[column_order+remaining_cols]
+            results = results.sort_values(by=results.columns.tolist(), ascending=True)
+
+
+            print(results.head(1))
+
 
             def get_card_markdown(row):
                 md = "|||\n"
@@ -506,6 +466,8 @@ class Arguments(ActionLogicBase):
             results["card_markdown"] = results.apply(get_card_markdown, axis=1)
 
             self.results_table = results.astype(str).to_dict("records")
+
+            print(self.results_table[:1])
 
             self.dialog_state = dialog_state
 
@@ -603,51 +565,9 @@ class Arguments(ActionLogicBase):
 
         entity_dataframe = entity_dataframe.to_json(orient="records")
 
-        system_prompt = """
-            Think step-by-step. You are a entity range detector. Your job is to decide whether the **entity_dataframe** contains one or more entity *value* that user is asking as a range (from...to..) according to *current_message*.
+        query = entity_range_query(entity_dataframe, current_message)
 
-            ### Inputs:
-
-                - **entity_dataframe** – a JSON or the current output of the entity classifier, contains the entities detected for which there are multiple values.
-                - **current_message**   – the user utterance from where the *entity_dataframe* was created
-
-
-            ### Your task:
-
-                - Ask yourself, did use user meant a range, or did the user meant independent values?
-                - A range must have a start value and an end value, and the user must want things not only start *and* end value, but also everything in *between*. Otherwise its not a range.
-                - For multiple entity values user meant as a range according to *current_message* (ex. from...to...), add them as range_start and range_end.
-                - Range are usually asked by numbers, day or the weeks etc.
-                - *important* Just because there are two values of an entity in the *current_message*, does not mean its a range. A range should be asking explicitly about values in between a range.
-                - Be mindful, do your best reasoning.
-                - You must output in one valid JSON.
-
-            
-            ### Output (valid JSON)
-
-                ```json
-                {
-                    [   
-                        {   
-                            "reasoning": <string> , # a detailed step-by-step reasoning of your choice
-                            "entity_type" : <str> , # entity
-                            "is_range" : <boolean> , 
-                            "range_start": <str> , # start value of the range from *entity_dataframe*
-                            "range_end": <str> , # start value of the range from *entity_dataframe*
-                        },
-                        ... # add more if there are multiple
-
-                    ]
-                }
-            """
-
-        query = (
-            f"entity_dataframe: {entity_dataframe}\n\n"
-            f"current_message: {current_message}\n\n"
-            f"Output JSON:"
-        )
-
-        reply = call_openai(system_prompt, query)
+        reply = call_openai(ENTITY_RANGE, query)
 
         print("raw reply")
         print(reply)
@@ -676,56 +596,9 @@ class Arguments(ActionLogicBase):
         previous_dialogue_state = json.dumps(previous_dialogue_state)
         previous_user_messages = json.dumps(previous_user_messages)
 
-        system_prompt = """
-            Think step-by-step. You are a classification assistant. Your job is to decide whether the **current_message** is a follow-up to the user’s **previous_user_messages** in an ongoing chat.
+        query = follow_up_query(previous_user_messages, current_message, previous_dialogue_state, previous_result_table, entity_groups)
 
-            ### Inputs
-            1. **previous_user_messages** – ordered list of all prior user utterances.  
-            2. **current_message**   – the latest user utterance to classify.  
-            3. **previous_dialogue_state** – the structured JSON of intents and entities slot values
-            4. **previous_result_table** – the tabular result filtered with that *previous_dialogue_state*, implicitely has all th slot entity_types and columns of *previous_dialogue_state* as columns
-            5. **entity_groups** - a json dict that contain four major entity_type groups as keys,and their respective information attributes entity_types as a list, and one value in each of these lists (except for the last one) is link between these groups.
-
-            
-            ### important information about *entity_groups*
-            - entity_groups defines four major entity groups, each mapping a high-level key entity_type to its related attribute list of entity_type.
-            - Each group (except the last) includes one linking attribute that connects it hierarchically to the next group from parent to child. Attribute values of one group are parent/child to others based on this link.
-            - If a group key or attribute entity_types also appears in *previous_dialogue_state* slots and *current_message* only contains requests/informs about its or its decendent group's attributes, it's likely a follow-up.
-            - If *current_message* is informing/requesting one or more entity_types that are parent (or higher) to the top parent group attribute of *previous_dialogue_state* slots, it is probably now a follow-up query.
-            
-            
-            ### What counts as a follow-up?
-            - *Follow-up message*  is, if and only if *current_message* asks farther information about one or more existing modules of *previous_result_table*, or corrects information of *previous_dialogue_state*.
-            - A *Follow-up message* should be asking to either add new columns to the existing list of columns in *previous_dialogue_state*, or implicitely asks to fartehr filter the *previous_result_table* by proposing new entity_values for new and existing entity_types in *previous_dialogue_state* slots, or both.
-            - If the new message launches a different topic or lacks a clear semantic link, it is **not** a follow-up.
-            - One *important* hint : if the answer to the *current_message* requires to remove one or more slots from *previous_dialogue_state*, it is *not a follow-up* question.
-            - Another *important* hint : if the answer to the *current_message* only requires adding new column/key in the *previous_result_table*, it is a *follow-up* question.
-            - if the *previous_result_table* is empty, that means there are no results for the *previous_dialogue_state*
-            - when you have ``major doubt`` about whether *current_message* is a follow up or not, prioritise follow-up.
-            - Another *important* hint : If the user *current_message* indicates that its a new question, then it is definately not a followup. 
-
-            
-            ### Output
-            Return **exactly** this JSON (nothing else, no extra keys, no commentary):
-
-            ```json
-            {
-                "reasoning" : <str>, # a short reasoning for your choice.
-                "is_follow_up": <boolean>, # True if the *current_message* is a follow-up
-                "confidence": "very_high" | "high" | "low"
-            }
-            """
-
-        query = (
-            f"previous_message: {previous_user_messages}\n\n"
-            f"current_message: {current_message}\n\n"
-            f"previous_dialogue_state: {previous_dialogue_state}\n\n"
-            f"previous_result_table: {previous_result_table}\n\n"
-            f"entity_groups: {entity_groups}\n\n"
-            f"Output JSON:"
-        )
-
-        reply = call_openai(system_prompt, query)
+        reply = call_openai(FOLLOW_UP, query)
 
         # Extract the first JSON object in the text
         json_match = re.search(r"\{[^}]*\}", reply)
@@ -1402,44 +1275,9 @@ class Arguments(ActionLogicBase):
 
         entity_description = json.dumps(entity_description, indent=2)
 
-        system_prompt = """
-        You are an expert in language understanding and semantic matching. Your task is to identify the most semantically relevant **entity types** for a given **query string**, based on a set of detailed entity descriptions.
+        query = entity_ranking_query(entity_value, full_message, entity_description, top_n)
 
-        Inputs:
-
-            - **full_message**: The query where the *entity_value* was detected from.
-            - **entity_value**: An entity value extracted from *full_message*, it can be imperfect in terms of spellig, formatting, start and closing boundery etc.
-            - **entity_description**: A JSON object where each key is an entity type and each value is a detailed natural language description of that entity type.
-            - **top_n**: The number of most relevant entity types to return.
-
-        Instructions:
-
-        1. Analyze the *full_message* to understand the context of *entity_value*.
-        3. Rank all entity types in **entity_description** by how well their descriptions semantically match the **entity_value** in *full_message* context.
-        4. Consider semantic similarity, concept matching, paraphrasing, format compatibility, translation equivalence, and context alignment.
-        5. Favor entity types whose descriptions **directly or closely match** to the posible entity_type of the *entity_value* in *full_message*.
-        6. Return only the **top_n or less** most relevant entity types, sorted from most to least similar.
-
-        Output Format (strictly JSON):
-        
-        {
-            "reasoning": "<str>", # a short reasoning for your output
-            "top_entity_types": ["<entity_type_1>", "<entity_type_2>", ..., "<entity_type_n>"], # sorted with confidence
-            "confidence": "low|high|very_high" # how confident you are about the first element of *top_entity_types* list <entity_type_1> being the correct entity_type of *entity_value*
-        }
-
-        """
-
-
-        query = (
-            f"query_string: {entity_value}\n"
-            f"full_message: {full_message}\n"
-            f"entity_description: {entity_description}\n"
-            f"top_n: {top_n}\n"
-            f"Output JSON:"
-        )
-
-        reply = call_openai(system_prompt, query)
+        reply = call_openai(ENTITY_RANKING, query)
 
         # Extract the first JSON object in the text
         json_match = re.search(r"\{[^}]*\}", reply)
@@ -1467,49 +1305,9 @@ class Arguments(ActionLogicBase):
         print('inside llm selector')
         candidate_dict = json.dumps(candidate_dict, ensure_ascii=False)
 
-        system_prompt = '''
-            This is a selection problem. You will be given an *entity_type*, an *entity_value*, list of candidate values as *candidate_dict* and a user *message*. \
-            You task is to find and select the most similar candidate form *candidate_dict* that is semantically the same as *entity_value*.\
-            You are also given the *message* to understand the context.
-            
-            - For *entity_value* that contain numbers, you look for the exact value (formatting can vary) in the *candidate_dict*. If the number does not exist in the  *candidate_dict*, no match should be found.
-            - For strings, you look for most similar synonym, nearest spelling, semantical similarity or a direct translation in the *candidate_dict*
-            - Be *very careful about being very_high confident* for the direct translations, it should be a translation with *same meaning* for you to be very_high confident.
-            - For translated similarities, first translate the both source and target to english and then match similarity.
-            - *candidate_dict* is sorted based on some similarity to *entity_value* but its not perfect, so I ask you task expertise
-            - You also assign a confidence rating of your choice (very_high/high/low). Only assign very_high if it's an almost direct match or direct translation.
-            - Only return one *most_similar_value* from *candidate_dict*. 
-            - Always prefer the closest match, but in case of multiple highly close matches, prioritize candidates with `filter_removed == False`. But keep your confidence 'high' in that case.
-            - Candidate that is a direct translation to the *entity_value* are preferable.
-            - Return None in case of low confidence, or if there is no suitable candidate.
-            - You have to give the output in a valid JSON format.
-            - Be quick to give the output, time is important.
-
-
-            Input:
-
-            - **entity_type** , it tells you what type of values are in *entity_value* and *candidate_dict* 
-            - **entity_value** , which is an input value, for which you choose a candidate from the *candidate_dict*
-            - **candidate_dict** , which is a collection of candidates to match with the *entity_value*, with additional `filter_removed` flag for each
-            - **message** , contains the muser message from where the entity is detected
-
-
-            Output JSON format (Only this format, no additional text after this):
-
-            {
-                "reasoning": "<str>", # a detailed reasoning for your choice
-                "most_similar_value": "<str>", # most similar value,'None' in case of lower confidence
-                "confidence": "<str>", # very_high/high/low
-            }
-
-        '''
-
-        query = (
-            f"entity_type: {entity}, \n\n entity_value: {entity_value}, \n\n candidate_dict: {candidate_dict}\n\n, message : {message}\n\n, Output JSON:"
-            
-        )
+        query = entity_selection_query(entity, entity_value, candidate_dict, message)
         try:
-            reply = call_openai(system_prompt, query)
+            reply = call_openai(ENTITY_SELECTION, query)
 
             # Extract the first JSON object in the text (first { to first })
             json_match = re.search(r"\{[^}]*\}", reply)
@@ -2334,54 +2132,9 @@ class Arguments(ActionLogicBase):
         nlg_result_df = nlg_result_df.to_json(orient='records', indent=2)
 
 
-        system_prompt = '''
-            You are MTS Chatbot, an assistant that helps students of TU Berlin plan their semester by interacting with structured information. The user is a student in TU Berlin.
-
-            ───────────────
-            Inputs:
-            ───────────────
-            - last_user_message: last user question to answer to
-            - intents: A list of users goals or requests detected/corrected from user's message
-            - entities: A dict of filters or criteria detected/corrected from user's message with their values.
-            - result: A JSON containing the current results after applying filters. It may be empty or contain one or more rows.
-            - language: The preferred response language ("english" or "german").
-
-            ───────────────
-            Task:
-            ───────────────
-            Based on the above inputs, generate a short, natural-language summary response for the student.
-
-            Guidelines:
-            --------------------
-            - Inputs can contain both english and german. Do not ignore any of them regardless of language.
-            - Respond only using the given context; do **not** hallucinate or assume any data.
-            - Breafly summarise all the *intents* , as well as all the values of *entities* in a fluent amnner.
-            - *intents* are what the user wants to know based on the *entities*. Both are user provided. This is what are user is looking for.
-            - *result* contains the reutl that the chatbot found from a main dataframe after filtering with user provided *entities*.
-            - If the result is empty, indicate that no matches were found for the selected criteria.
-            - If results exist, briefly summarize the unique number of matches and optionally mention key dimensions (e.g., number of modules, degree types, exam forms).
-            - Tailor the response to the specified language. Be spelling and grammatically correct, specialy for german texts and values.
-            - Be quick to give the output, time is important.
-            - Do not ask questions. 
-            - Be friendly and positive, but professional.
-            - Output *must* be in a valid JSON format.
-
-            ───────────────
-            Output format: JSON
-            ───────────────
-            ```json
-            {
-                "response" : <string>  # precice and fluent natural language summary in the target language
-            }
-        '''
-
-        query = (
-                f"last user message: {last_user_message}, \n\n intents: {asked_columns}, \n\n entities: {selected_entities}\n\n, \n\n results: {nlg_result_df} \n\n, language: {self.language} \n\n"
-                
-                "Output json:"
-            )
+        query = result_summary_query(last_user_message, asked_columns, selected_entities, nlg_result_df, self.language)
         
-        reply = call_openai(system_prompt, query)
+        reply = call_openai(RESULT_SUMMARY, query)
 
         try:
             # Attempt to extract the first complete JSON object
@@ -2457,26 +2210,16 @@ class Arguments(ActionLogicBase):
             self.utter(text=answer)
         self.utter(text=self.answers[-1], buttons=self.buttons)
 
-    def get_template(self, type, input=""):
-        """Override to support multiple inputs as list."""
-        if isinstance(input, list):
-            inputs = input
-        else:
-            inputs = [input] if input else []
+    def get_template(self, type, inputs=[]):
         if type not in self.responses:
             self.logging.warning(f"{type}: response not defined")
-            if "empty" in self.responses:
-                return self.responses["empty"][self.language]
-            return ""
+            return self.responses["empty"][self.language]
         response = self.responses[type][self.language]
-        for inp in inputs:
-            response = response.replace("{}", str(inp), 1)
+        for input in inputs:
+            response = response.replace("{}", str(input), 1)
         return response.replace("\\n","\n")
-    
+
     def utter_template(self, type, inputs=[], buttons=[]):
-        """Override to support inputs as list."""
-        if not isinstance(inputs, list):
-            inputs = [inputs] if inputs else []
         template = self.get_template(type, inputs)
         self.utter(template, buttons)
 
@@ -2486,8 +2229,12 @@ class Arguments(ActionLogicBase):
         else: self.dispatcher.utter_message(str(text), buttons=buttons)
 
     def utter_with_results_table(self, text, buttons=None):
-        """Override to use instance results_table and dialog_state."""
-        super().utter_with_results_table(text, buttons, self.results_table, self.dialog_state)
+
+        self.dispatcher.utter_message(
+            str(text),
+            buttons=buttons if buttons is not None else [],
+            custom={"results_table": self.results_table, "dialog_state": self.dialog_state, "column_order": self.column_order}
+        )
 
     def transform_button_payloads(self, buttons):
         if self.payload_transformer is None: return buttons
@@ -2501,9 +2248,15 @@ class Arguments(ActionLogicBase):
             transformed_buttons.append(button)
         return transformed_buttons
 
+    def set_slot(self, slot, value):
+        self.returns.append(SlotSet(slot, value))
+
     def end(self):
-        """Override to handle mts-specific data structure and slot prefix."""
+
+
+
         self.data["question_queue"] = self.question_queue
+        #"] = self.last_dialogue_state
         self.set_slot(self.slot_prefix+"data", self.data)
         return self.returns
 

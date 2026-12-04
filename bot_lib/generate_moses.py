@@ -8,8 +8,8 @@ import logging
 from itertools import product
 import numpy as np
 
-from chatu.chatu_lib.translator import translate
-from chatu.chatu_lib.config import Config
+from .templates import get_templates
+from .translator import translate
 
 
 # Values may contain brackets, and brackets may contain entities
@@ -35,8 +35,7 @@ def remove_type(values):
 # 1. Replace roman numbers with indo-arabic alphanumeric system. e.g. Architecture Theory II to Architecture Theory 2
 def handle_romans(values):
     values_original = values.copy()
-    values['value'] = values['value'].apply(
-        lambda x: re.sub(r'\b([IVXLCDM]+)\b', lambda m: str(int(m.group(0))), x.strip()))
+    values['value'] = values['value'].apply(lambda x: re.sub(r'\b([IVXLCDM]+)\b', lambda m: str(int(m.group(0))), x.strip()))
     values = pd.concat([values_original, values]).drop_duplicates(keep="first")
     return values
 
@@ -50,7 +49,7 @@ def handle_joins(values):
 def remove_joins(values):
     values_original = values.copy()
     values_collection = [values_original]
-    for join in [" and ", " or ", " und ", " oder ", "; ", " - ", "- ", " / ", "/ ", " /", "/", ", "]:  # ": "
+    for join in [" and ", " or ", " und ", " oder ", "; ", " - ", "- ", " / ", "/ ", " /", "/", ", "]: #": "
         values['value'] = values['value'].str.replace(join, " ")
         values_collection.append(values_original['value'].str.replace(join, " "))
     values_collection.append(values)
@@ -64,7 +63,7 @@ def split_joins(values):
     values_original = values.copy()
     values_collection = [values_original]
     values_replace = values_original.copy()
-    for join in [" and ", " or ", " und ", " oder ", "; ", " - ", "- ", " / ", "/ ", " /", "/", ", "]:  # ": "
+    for join in [" and ", " or ", " und ", " oder ", "; ", " - ", "- ", " / ", "/ ", " /", "/", ", "]: #": "
         values['value'] = values['value'].apply(lambda x: x.split(join))
         values_collection.append(values.explode('value'))
         values = values_original.copy()
@@ -115,10 +114,15 @@ def handle_categories(values):
 # 1. Add both the original and translated values to generate data. e.g. Vorlesung as lecture
 # -> translate both ways, add both + original
 def handle_multilingual(values):
+
+   
+
     values_original = values.copy()
-    translated_values = translate(list(values["value"]), cache_path='data/MTS')
+    translated_values = translate(list(values["value"]) , cache_path='data/MTS')
     values['value'] = translated_values
     values = pd.concat([values_original, values]).drop_duplicates(keep="first")
+
+    
 
     return values
 
@@ -142,6 +146,7 @@ def generate_keywords(values):
     return values
 
 
+
 # need to remove number from entity, often ID type numbers.
 # 1. Replace institute id. e.g. 36365901 FG Stadtentwicklung und urbane Mobilität to FG Stadtentwicklung und urbane Mobilität
 # 2. Remove the preceding numeric indexing. e.g. 01.3.2 Lehrforschungsprojekt to Lehrforschungsprojekt
@@ -161,9 +166,10 @@ def handle_prefix(values):
 
 
 def handle_language_short(values):
+
     values_original = values.copy()
     values['value'] = values['value'].apply(lambda x: x[1:-1] if x.startswith('[') and x.endswith(']') else x)
-
+    
     # Define a mapping from language codes to full names
     language_map_en = {
         'de': 'german',
@@ -176,7 +182,7 @@ def handle_language_short(values):
         'en': 'englisch'
     }
 
-    # Replace the language codes with full names
+        # Replace the language codes with full names
     def replace_language_codes_en(text):
         # Split the string by comma to handle multiple languages
         parts = text.split(',')
@@ -185,8 +191,7 @@ def handle_language_short(values):
         # Join back the translated parts with a comma and space
         return ' and '.join(translated_parts)
 
-        # Replace the language codes with full names
-
+            # Replace the language codes with full names
     def replace_language_codes_de(text):
         # Split the string by comma to handle multiple languages
         parts = text.split(',')
@@ -204,20 +209,24 @@ def handle_language_short(values):
     values = pd.concat([values, values_en, values_de]).drop_duplicates(keep="first")
 
     return values
+    
 
 
 def handle_hour_text(values):
+
     # change 10:00 like values to 10
+
 
     values_original = values.copy()
 
     values['value'] = values_original['value'].apply(
         lambda x: x.split(":")[0] if isinstance(x, str) and ":" in x else x
     )
-
+    
     values = pd.concat([values]).drop_duplicates(keep="first")
 
     return values
+
 
 
 preprocessing_functions = {
@@ -254,6 +263,7 @@ def first_preprocessing(values):
 
 
 def final_preprocessing(values):
+
     # Remove special characters except alphabets, numbers, and spaces
     values['value'] = values['value'].apply(lambda x: re.sub(r'[^a-zA-Z0-9\säöüß]', '', x.strip()))
     # Remove double spacing
@@ -278,18 +288,14 @@ def final_preprocessing(values):
 def remove_special_characters_at_end(s):
     return re.sub(r'[^\w\d\s]+$', '', s)
 
-
 def remove_special_characters_at_beginning(s):
     return re.sub(r'^[^\w\d]+', '', s)
-
 
 def remove_content_inside_brackets(s):
     return re.sub(r'\(.*?\)', '', s)
 
-
 def remove_special_characters_excect_exceptions(s):
     return re.sub(r'[^\w\d\s.@()-]', '', s)
-
 
 def remove_double_spacing(s):
     return re.sub(r'\s+', ' ', s)
@@ -299,8 +305,7 @@ class MosesTrainingDataGenerator:
 
     def __init__(self, num_samples=10000):
 
-        config = Config(bot_name="moses")
-        self.path = str(config.get_path("mts_data_dir") or config.repo_root / "mts" / "db")
+        self.path = "data/MTS/"
         self.entities_path = 'entities'
         self.phrases_csv_file = 'generated/phrases_template.csv'
         self.intents_csv_file = 'generated/intents_template.csv'
@@ -308,7 +313,7 @@ class MosesTrainingDataGenerator:
 
         # Ensure the data directory exists
         current_path = os.getcwd()
-        full_path = os.path.join(current_path, self.path)
+        full_path = current_path + '/data/MTS/generated/'
         os.makedirs(os.path.dirname(full_path), exist_ok=True)
         print(full_path)
 
@@ -323,10 +328,8 @@ class MosesTrainingDataGenerator:
                             # Normalize the descriptions by making them unique and case-insensitive
                             self.entity_variables[entity]["description"][description_kind][language] = list(set(
                                 self.entity_variables[entity]["description"][description_kind][language]
-                                + list(map(lambda x: x.lower(),
-                                           self.entity_variables[entity]["description"][description_kind][language]))
-                                + list(map(lambda x: x.title(),
-                                           self.entity_variables[entity]["description"][description_kind][language]))
+                                + list(map(lambda x: x.lower(), self.entity_variables[entity]["description"][description_kind][language]))
+                                + list(map(lambda x: x.title(), self.entity_variables[entity]["description"][description_kind][language]))
                             ))
 
         # General phrases to conwtruct sencences with
@@ -371,7 +374,7 @@ class MosesTrainingDataGenerator:
         logging.info("Start - Get Examples and Used Entities")
         examples, entities = self.get_examples()
         logging.info("Done - Get Examples and Used Entities")
-        entities.extend(self.itypes)  # why
+        entities.extend(self.itypes) # why
         return examples, entities, synonyms
 
     # needs to return a pandas dataframe with a "value" column that has a row for each new entity value!
@@ -387,8 +390,7 @@ class MosesTrainingDataGenerator:
             values = self.entities[self.entities["entity"] == entity].copy()
             for mtype in self.entity_variables[entity]["type"]:
                 if mtype not in self.type_descriptions: continue
-                if "preprocess" not in self.type_descriptions[mtype] or not self.type_descriptions[mtype][
-                    "preprocess"]: continue
+                if "preprocess" not in self.type_descriptions[mtype] or not self.type_descriptions[mtype]["preprocess"]: continue
                 if mtype not in preprocessing_functions.keys(): continue
                 values = first_preprocessing(values)
                 values = preprocessing_functions[mtype](values)
@@ -396,8 +398,7 @@ class MosesTrainingDataGenerator:
             values = final_preprocessing(values)
             values = first_preprocessing(values)
             all_values.append(values)
-        pd.concat(all_values)[["entity", "value"]].to_csv(os.path.join(self.path, "generated/entity_values.csv"),
-                                                          index=False)
+        pd.concat(all_values)[["entity", "value"]].to_csv(os.path.join(self.path, "generated/entity_values.csv"), index=False)
         self.entities = pd.concat(all_values)[["entity", "value"]]
 
     def recreate_sentences(self):
@@ -414,18 +415,16 @@ class MosesTrainingDataGenerator:
         intent_phrases = self.general_phrases["intent_phrases"]
 
         # Iterate through the files in the folder
-        for entity_name in self.entity_variables:  # added by adnan to check if entity name is in entity_variables, rather than database column
+        for entity_name in self.entity_variables: # added by adnan to check if entity name is in entity_variables, rather than database column
             if self.entity_variables[entity_name]["entity"]:
                 for language in ["deutsch", "english"]:
-                    descriptions = self.entity_variables[entity_name]["description"]["entity_phrases"][language] + \
-                                   self.entity_variables[entity_name]["description"]["phrases"][language]
+                    descriptions = self.entity_variables[entity_name]["description"]["entity_phrases"][language]+self.entity_variables[entity_name]["description"]["phrases"][language]
                     for phrase in entity_phrases[language]:
                         for description in descriptions:
                             entity_phrases_rows.append(
-                                f'0,{language},{entity_name},' + phrase.replace("{e}", entity_name.strip()).replace(
-                                    "{d}", description.strip()) + '\n'
+                                f'0,{language},{entity_name},' + phrase.replace("{e}", entity_name.strip()).replace("{d}", description.strip()) + '\n'
                             )
-                            if "{d}" not in phrase: break  # maybe this should be checked first?
+                            if "{d}" not in phrase: break # maybe this should be checked first?
                 used_entities.append(entity_name)
 
             if self.entity_variables[entity_name]["intent"]:
@@ -436,21 +435,17 @@ class MosesTrainingDataGenerator:
                 for intent in intent_phrases:
                     if not intent_phrases[intent]['static']:
                         for language in intent_phrases[intent]['languages']:
-                            descriptions = self.entity_variables[entity_name]["description"]["intent_phrases"][
-                                               language] + self.entity_variables[entity_name]["description"]["phrases"][
-                                               language]
+                            descriptions = self.entity_variables[entity_name]["description"]["intent_phrases"][language]+self.entity_variables[entity_name]["description"]["phrases"][language]
                             synonym["examples"][0].extend(descriptions)
                             for phrase in intent_phrases[intent]['languages'][language]:
                                 for description in descriptions:
-                                    entity_name_connotation = f"[{entity_name}]({entity_name}_itype)"
+                                    entity_name_connotation = f"[{entity_name}]({entity_name}_itype)" 
                                     description_entity_connotation = f"[{description}]({entity_name}_itype)"
                                     self.itypes.add(f"{entity_name}_itype")
                                     intent_phrases_rows.append(
-                                        f'0,{language},{intent},"' + phrase.replace("{e}",
-                                                                                    entity_name_connotation.strip()).replace(
-                                            "{d}", description_entity_connotation.strip()) + '"\n'
+                                        f'0,{language},{intent},"' + phrase.replace("{e}", entity_name_connotation.strip()).replace("{d}", description_entity_connotation.strip()) + '"\n'
                                     )
-                                    if "{d}" not in phrase: break  # maybe this should be checked first?
+                                    if "{d}" not in phrase: break # maybe this should be checked first?
                 used_entity_intents.append(entity_name)
                 synonyms.append(synonym)
 
@@ -461,27 +456,23 @@ class MosesTrainingDataGenerator:
             if not intent_phrases[intent]['static']:
                 for language in intent_phrases[intent]['languages']:
                     for phrase in intent_phrases[intent]['languages'][language]:
-                        for _ in range(int(self.num_samples / 50)):
+                        for _ in range(int(self.num_samples/50)):
                             # pick random number of values
                             k = random.randint(2, 5)
                             selected_values = random.sample(used_entity_intents, k=k)
                             full_description = None
                             for value_name in selected_values:
-                                descriptions = self.entity_variables[value_name]["description"]["intent_phrases"][
-                                                   language] + \
-                                               self.entity_variables[value_name]["description"]["phrases"][language]
-                                description = random.choice(descriptions + [value_name, value_name.replace('_', ' ')])
-                                description_entity_connotation = f"[{description}]({value_name}_itype)"  # why type
+                                descriptions = self.entity_variables[value_name]["description"]["intent_phrases"][language]+self.entity_variables[value_name]["description"]["phrases"][language]
+                                description = random.choice(descriptions+[value_name, value_name.replace('_', ' ')])
+                                description_entity_connotation = f"[{description}]({value_name}_itype)" # why type
                                 self.itypes.add(f"{value_name}_itype")
                                 if full_description is None:
                                     full_description = description_entity_connotation
                                 else:
-                                    full_description = random.choice(entity_joins[language]).join(
-                                        [full_description, description_entity_connotation])
+                                    full_description = random.choice(entity_joins[language]).join([full_description, description_entity_connotation])
 
                             intent_phrases_rows.append(
-                                f'0,{language},{intent},"' + phrase.replace("{e}", "{d}").replace("{d}",
-                                                                                                  full_description.strip()) + '"\n'
+                                f'0,{language},{intent},"' + phrase.replace("{e}", "{d}").replace("{d}", full_description.strip()) + '"\n'
                             )
 
             else:
@@ -489,8 +480,12 @@ class MosesTrainingDataGenerator:
                 for language in intent_phrases[intent]['languages']:
                     for phrase in intent_phrases[intent]['languages'][language]:
                         intent_phrases_rows.append(
-                            f'0,{language},{intent},"' + phrase + '"\n'
-                        )
+                                        f'0,{language},{intent},"' + phrase + '"\n'
+                                    )
+
+                         
+
+
 
             # Open the CSV file for writing
         with open(self.path + self.phrases_csv_file, 'w') as csv_file:
@@ -526,8 +521,9 @@ class MosesTrainingDataGenerator:
         intent_phrases_template = self.general_phrases["intent_phrases"]
         static_intents = []
         for intent in intent_phrases_template:
-            if intent_phrases_template[intent]['static']:
-                static_intents.append(intent)
+                if intent_phrases_template[intent]['static']:
+                    static_intents.append(intent)
+
 
         examples = {}
         # for each language
@@ -547,7 +543,7 @@ class MosesTrainingDataGenerator:
                 else:
                     # whats happening here??
                     selected_intents = random.sample(all_possible_intents, k=1)
-                    chance = random.randint(0, len(all_possible_intents) * 10)
+                    chance = random.randint(0, len(all_possible_intents)*10)
                     if chance == 0:
                         selected_intents.append("inform")
                     elif chance == 1:
@@ -578,11 +574,10 @@ class MosesTrainingDataGenerator:
                                 if len(value) > 100 or len(value) < 1: continue
                                 parts.append(part.replace("{" + entity + "}", f"[{value}]({entity})"))
                             # combine them randomly with entity_joins such as "," or "and" or "und" or "or" or "oder"
-
+                        
                         sentence_part = parts.pop()
                         while len(parts) > 0:
-                            sentence_part = random.choice(entity_joins).join(
-                                [sentence_part.strip(), parts.pop().strip()])
+                            sentence_part = random.choice(entity_joins).join([sentence_part.strip(), parts.pop().strip()])
 
                     sentence_parts.append(sentence_part)
 
@@ -608,10 +603,10 @@ class MosesTrainingDataGenerator:
 
             for intent in static_intents:
                 intent_data = intent_phrases[intent_phrases["intent"] == intent]
-
+                
                 if intent not in examples:
                     examples[intent] = []
-
+                
                 examples[intent].extend(intent_data["phrase"].tolist())
 
                 # add confirm+resetall in the domain with a placeholder
@@ -625,8 +620,9 @@ class MosesTrainingDataGenerator:
 
                 examples[intent].extend(['placeholder'])
 
+
         # add full sentences -> how many per sentence?? dependent on self.num_samples?
-        for _ in range(int(self.num_samples * 0.2 / len(full_sentences))):
+        for _ in range(int(self.num_samples*0.2/len(full_sentences))):
             for i, row in full_sentences.iterrows():
                 example = row["phrase"]
                 language = row["language"]
@@ -637,7 +633,7 @@ class MosesTrainingDataGenerator:
                         value = value.strip()
                         if 100 > len(value) > 0: break
                     example = example.replace("{" + entity + "}", f"[{value}]({entity})")
-
+                    
                 examples[row["intent"]].append(example)
 
         examples_list = []

@@ -1,0 +1,91 @@
+config:
+  store_entities_as_slots: true
+entities:
+- language
+- debug
+- event_days
+- event_start_hour
+- module_exam_language
+- study_program_degree_type
+- study_program_module_group_combined
+- module_language
+- study_program_name
+- event_semester
+- module_contact_person
+- module_exam_type
+- course_format
+- study_program_institute
+- module_title
+- course_name
+- module_ects_credit_point
+- course_effort_type
+- study_program_institute_itype
+- module_title_itype
+- module_exam_language_itype
+- study_program_degree_type_itype
+- event_days_itype
+- module_lecture_script_electronic_form_itype
+- study_program_exam_regulation_itype
+- module_contact_person_itype
+- course_hours_per_week_itype
+- module_ects_credit_point_itype
+- module_registration_formalities_itype
+- course_effort_type_itype
+- event_start_hour_itype
+- course_format_itype
+- module_learning_outcome_itype
+- event_room_location_itype
+- module_exam_description_itype
+- module_prerequisite_itype
+- course_name_itype
+- study_program_description_itype
+- module_contact_email_itype
+- course_number_itype
+- module_exam_duration_itype
+- event_booking_datetime_itype
+- module_exam_type_itype
+- study_program_module_group_combined_itype
+- study_program_id_itype
+- module_number_itype
+- study_program_name_itype
+- module_recommended_literature_itype
+- event_semester_itype
+- module_teaching_contents_itype
+- module_language_itype
+intents:
+- change
+- more
+- inform
+- add
+- inform+add
+- request
+- reset
+- replace
+- inform+reset
+- inform+replace
+- inform+request
+- confirm
+- inform+confirm
+- confirm_follow_up
+- resetall
+- confirm+resetall
+slots:
+  data:
+    type: rasa.shared.core.slots.AnySlot
+    initial_value: null
+    mappings:
+    - type: custom
+responses:
+  utter_mts:
+  - condition:
+    - type: slot
+      name: language
+      value: english
+    text: I'm the MTS! Here is what I understood from your message. When the information
+      is wrong or not complete, please try rephrasing or correcting it.
+  - text: Hier ist das MTS! Hier ist eine bersicht von dem was ich verstanden habe.
+      Wenn die Informationen falsch oder unvollstndig sind, versuche sie zu korrigieren
+      oder deine Nachricht umzuformulieren.
+actions:
+- action_mts
+- action_more

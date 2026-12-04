@@ -1,19 +1,39 @@
 {
-  "rasa_port": 1237,
-  "action_port": 2347,
-  "status": -1,
-  "direct": 1,
-  "emoji": "🟪",
-  "boost": -1,
-  "gpu": 1,
-  "mts_data_dir": "mts/db/",
-  "mts_database_path": "mts/db/APIdatabase/mydbfinal.db",
-  "mts_database_file": "mts/db/database.csv",
-  "mts_database_pkl": "mts/db/database.pkl",
-  "moses_api_token_live": "replace_in_config_local",
-  "moses_api_token_demo": "replace_in_config_local",
-  "moses_api_root_live": "https://moseskonto.tu-berlin.de/moses/api/v1/",
-  "moses_api_root_demo": "https://moseskonto.tu-berlin.de/moses/api/v1/"
-
+  "runtime_config": {
+    "mts_data_dir": "data/MTS/",
+    "mts_database_file": "data/MTS/database.csv",
+    "mts_database_pkl": "data/MTS/database.pkl",
+    "mts_read_only_database": true
+  },
+  "runtime_resources": [
+    {
+      "method": "link",
+      "source_setting": "mts_database_file",
+      "source": "data/MTS/database.csv",
+      "destination": "data/MTS/database.csv"
+    },
+    {
+      "method": "link",
+      "source_setting": "mts_database_pkl",
+      "source": "data/MTS/database.pkl",
+      "destination": "data/MTS/database.pkl"
+    },
+    {
+      "method": "copy",
+      "source": "data/MTS/entities",
+      "destination": "data/MTS/entities"
+    },
+    {
+      "method": "copy",
+      "source": "data/MTS/generated",
+      "destination": "data/MTS/generated"
+    },
+    {
+      "method": "reference",
+      "source_setting": "mts_database_path",
+      "source": "data/MTS/APIdatabase/mydbfinal.db",
+      "required": true
+    }
+  ],
+  "response_name": "moses"
 }
-

@@ -1,6 +1,6 @@
 {
   "deutsch": {
-    "header": "## MTS Ergebnisse\nGewünschte Information: <requested_columns>\nAusgewählte Filter:\n<filter>",
+    "header": "## MTS Ergebnisse\n\n**Gewünschte Information:**\n\n<requested_columns>\n\n**Ausgewählte Filter:**\n\n<filter>",
     "content": {
       "card_description": "### [<module_title>](<module_link>) (<module_ects_credit_point> LP) \n <card_markdown>",
       "table": {
@@ -43,7 +43,7 @@
     }
   },
   "english": {
-    "header": "## MTS Results\nDesired information: <requested_columns>\nSelected filters:\n<filter>",
+    "header": "## MTS Results\n\n**Desired information:**\n\n<requested_columns>\n\n**Selected filters:**\n\n<filter>",
     "content": {
       "card_description": "### [<module_title>](<module_link>) (<module_ects_credit_point> CP) \n <card_markdown>",
       "table": {

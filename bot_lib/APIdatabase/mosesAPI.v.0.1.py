@@ -10,62 +10,60 @@ The resulting data are stored in a large JSON file, one for each API endpoint.
 import requests
 import json
 import os
-from pathlib import Path
-from .apiTokens import APITokens
+from apiTokens import APITokens
 import pprint
-from .mosesAPIJSONSchemas import MosesAPIJSONSchemas
+from mosesAPIJSONSchemas import MosesAPIJSONSchemas
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
+
 import logging
 
+# Clear the log file at the beginning of every run
+with open("data/MTS/APIdatabase/api_requests.log", "w"):
+    pass
 
-# Module-level initialization removed - paths are now handled in BolognaModulVersionAPI.__init__
-# The class constructor accepts data_dir and log_file parameters and handles path setup properly
+logging.basicConfig(
+    filename="data/MTS/APIdatabase/api_requests.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
+
+# get API tokens
+tokens = APITokens()
+
+# get API data JSON schema structure
+schemas = MosesAPIJSONSchemas()
+
+# Define the folder path relative to the current script's location
+directory = os.path.join(os.getcwd(), "data/MTS/APIdatabase/data")
+
+print(directory)
+
+
+
+# Check if the folder exists, if not, create it
+if not os.path.exists(directory):
+    os.makedirs(directory)
 
 
 class BolognaModulVersionAPI:
-    def __init__(self, data_dir: Path = None, log_file: Path = None, bot_name: str = "mts"):
+    def __init__(self):
         """
         Initialize the BolognaModulVersionAPI object.
 
-        :param data_dir: Directory to save JSON output files
-        :param log_file: Path to log file
-        :param bot_name: Bot name for config loading
+        :param api_token: The API token for authentication.
+        :type api_token: str
+        :param api_url: The URL of the BolognaModul API.
+        :type api_url: str
         """
-        # Set up paths
-        if data_dir is None:
-            data_dir = Path(os.getcwd()) / "data" / "MTS" / "APIdatabase" / "data"
-        self.data_dir = Path(data_dir)
-        self.data_dir.mkdir(parents=True, exist_ok=True)
-
-        if log_file is None:
-            log_file = self.data_dir.parent / "api_requests.log"
-        self.log_file = Path(log_file)
-
-        # Set up logging
-        logging.basicConfig(
-            filename=str(self.log_file),
-            level=logging.INFO,
-            format="%(asctime)s - %(levelname)s - %(message)s",
-            filemode='w'  # Clear log file at start
-        )
-
-        # get API tokens
-        self.tokens = APITokens(bot_name=bot_name)
-
-        # get API data JSON schema structure
-        self.schemas = MosesAPIJSONSchemas()
-        self.nested_dicts = self.schemas.get_schemas()
+        # get the `nested_dicts` from `mosesAPIJSONSchemas`
+        self.nested_dicts = schemas.get_schemas()
 
         self.page_size = 50
         self.request_count = 0  # Initialize a request counter
 
-    def run(self):
-        """
-        Execute the API scraping process.
-        """
         # each key of the `nested_dicts` is an API endpoint
         for key in self.nested_dicts:
             logging.info("Start getting data for :" + key)
@@ -76,28 +74,17 @@ class BolognaModulVersionAPI:
 
             endpoint_root = key
             filename = "module_" + endpoint_root + "_output.json"
-            output_file_path = self.data_dir / filename
+            output_file_path = os.path.join(directory, filename)
 
-            if not output_file_path.exists():
+            if not os.path.exists(output_file_path):
 
                 # Set the root API endpoint
                 ENDPOINT_ROOT = key
 
+                
                 # set API endpoints, demo or live
-                self.api_root = self.tokens.API_ROOT_MOSES_LIVE
-                self.api_token = self.tokens.API_TOKEN_MOSES_LIVE
-
-                # Validate API root is set
-                if not self.api_root:
-                    error_msg = f"API root not configured. Please set 'moses_api_root_live' or 'moses_api_root' in mts/config.json or MOSES_API_ROOT_LIVE environment variable."
-                    logging.error(error_msg)
-                    print(f"ERROR: {error_msg}")
-                    continue  # Skip this endpoint
-
-                # Ensure api_root ends with / if it doesn't already
-                if not self.api_root.endswith('/'):
-                    self.api_root += '/'
-
+                self.api_root = tokens.API_ROOT_MOSES_LIVE
+                self.api_token = tokens.API_TOKEN_MOSES_LIVE
                 self.api_url = self.api_root + ENDPOINT_ROOT
 
                 self.headers = {
@@ -107,20 +94,8 @@ class BolognaModulVersionAPI:
                 '''
 
                 # set API endpoints, demo or live
-                self.api_root = self.tokens.API_ROOT_MOSES_DEMO
-                self.api_token = self.tokens.API_TOKEN_MOSES_DEMO
-
-                # Validate API root is set
-                if not self.api_root:
-                    error_msg = f"API root not configured. Please set 'moses_api_root_demo' in mts/config.json or MOSES_API_ROOT_DEMO environment variable."
-                    logging.error(error_msg)
-                    print(f"ERROR: {error_msg}")
-                    continue  # Skip this endpoint
-
-                # Ensure api_root ends with / if it doesn't already
-                if not self.api_root.endswith('/'):
-                    self.api_root += '/'
-
+                self.api_root = tokens.API_ROOT_MOSES_DEMO
+                self.api_token = tokens.API_TOKEN_MOSES_DEMO
                 self.api_url = self.api_root + ENDPOINT_ROOT
 
                 self.headers = {
@@ -228,11 +203,11 @@ class BolognaModulVersionAPI:
         :rtype: list
         """
         api_url = (
-                self.api_url
-                + "?pageNumber="
-                + str(page_number)
-                + "&pageSize="
-                + str(self.page_size)
+            self.api_url
+            + "?pageNumber="
+            + str(page_number)
+            + "&pageSize="
+            + str(self.page_size)
         )
         response_json = self.retry_request(self._make_request, api_url)
         if response_json:
@@ -289,6 +264,7 @@ class BolognaModulVersionAPI:
             data = self._get_page_data(page_number)
 
             for entry in data:
+
                 entry = self.filter_entry(entry, nested_dict)
                 temp_list_data.append(entry)
 
@@ -307,13 +283,17 @@ class BolognaModulVersionAPI:
         data = {endpoint_root: data}
 
         filename = "module_" + endpoint_root + "_output.json"
-        output_file_path = self.data_dir / filename
+        output_file_path = os.path.join(directory, filename)
 
         # Save
         with open(output_file_path, "w") as f:
             f.write(str(json.dumps(data, indent=3)))
 
-        logging.info("saved json file " + filename + " in " + str(output_file_path))
-        print("saved json file " + filename + " in " + str(output_file_path))
+        logging.info("saved json file " + filename + " in ")  # + output_file_path)
+        print("saved json file " + filename + " in ")  # + output_file_path)
+
+
+api = BolognaModulVersionAPI()
+
 
 # black --line-length 100

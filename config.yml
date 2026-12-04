@@ -1,60 +1,23 @@
-language: "de"
-
-pipeline:
-- name: WhitespaceTokenizer
-  intent_tokenization_flag: True
-  intent_split_symbol: "+"
-- name: LanguageModelFeaturizer
-  model_name: "bert"
-  model_weights: "rasa/LaBSE"
-- name: RegexFeaturizer
-- name: CountVectorsFeaturizer
-  lowercase: true
-  analyzer: word
-  balance: true
-- name: CountVectorsFeaturizer
-  analyzer: char_wb
-  min_ngram: 1
-  max_ngram: 4
-  balance: true
-- name: DIETClassifier
-  epochs: 120
-  constrain_similarities: true
-  checkpoint_model: True
-  tensorboard_log_directory: "tb_logs"
-  tensorboard_log_level: "epoch"
-  dropout: 0.1
-  evaluate_on_number_of_examples: 2500
-  evaluate_every_number_of_epochs: 5
-  early_stopping: true
-  early_stopping_patience: 10
-  random_seed: 42
-- name: EntitySynonymMapper
-
-
-policies: null
-# # No configuration for policies was provided. The following default policies were used to train your model.
-# # If you'd like to customize them, uncomment and adjust the policies.
-# # See https://rasa.com/docs/rasa/policies for more information.
-#   - name: MemoizationPolicy
-#   - name: RulePolicy
-#   - name: UnexpecTEDIntentPolicy
-#     max_history: 5
-#     epochs: 100
-#   - name: TEDPolicy
-#     max_history: 5
-#     epochs: 100
-#     constrain_similarities: true
 assistant_id: 20231113-114816-fuchsia-accent
-# # No configuration for policies was provided. The following default policies were used to train your model.
-# # If you'd like to customize them, uncomment and adjust the policies.
-# # See https://rasa.com/docs/rasa/policies for more information.
-#   - name: MemoizationPolicy
-#   - name: RulePolicy
-#   - name: UnexpecTEDIntentPolicy
-#     max_history: 5
-#     epochs: 100
-#   - name: TEDPolicy
-#     max_history: 5
-#     epochs: 100
-#     constrain_similarities: true
+pipeline_overrides:
+  0:
+    intent_tokenization_flag: true
+    intent_split_symbol: +
+  3:
+    lowercase: true
+    analyzer: word
+    balance: true
+  4:
+    balance: true
+  5:
+    epochs: 120
+    constrain_similarities: true
+    checkpoint_model: true
+    tensorboard_log_directory: tb_logs
+    tensorboard_log_level: epoch
+    dropout: 0.1
+    evaluate_on_number_of_examples: 2500
+    evaluate_every_number_of_epochs: 5
+    early_stopping: true
+    early_stopping_patience: 10
+    random_seed: 42
